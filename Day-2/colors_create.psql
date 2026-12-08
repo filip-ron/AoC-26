@@ -1,0 +1,26 @@
+CREATE TABLE sequence(
+    Step INTEGER PRIMARY KEY,
+    Color VARCHAR(1) UNIQUE NOT NULL
+);
+
+CREATE TABLE program(
+    Step INTEGER PRIMARY KEY,
+    Color VARCHAR(1) NOT NULL REFERENCES sequence(Color)
+);
+
+CREATE TEMP TABLE raw_input (
+    content TEXT
+);
+
+
+CREATE OR REPLACE FUNCTION custom_sort(n VARCHAR(1))
+RETURNS INTEGER
+AS $$
+    SELECT
+    CASE WHEN n = 'r' THEN 0
+    WHEN n = 'v' THEN 1
+    WHEN n = 'b' THEN 2
+    WHEN n = 'g' THEN 3
+    WHEN n = 'y' THEN 4
+    ELSE 5 END
+$$ LANGUAGE SQL;

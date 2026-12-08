@@ -1,0 +1,52 @@
+WITH reordering AS (
+    SELECT
+        ROW_NUMBER() OVER (ORDER BY custom_sort(p.Color)) AS new_step,
+        p.Color AS Color,
+        s.Step as sequence_step
+    FROM program p
+    JOIN sequence s ON p.Color = s.Color
+), positions AS (
+    SELECT 
+        *,
+        LAG(re.sequence_step, 1, 0) OVER (ORDER BY re.new_step) AS previous_step
+    FROM reordering re
+), distances AS (
+    SELECT 
+        *,
+        CASE 
+            WHEN ps.sequence_step = ps.previous_step THEN 6 
+            ELSE  (ps.sequence_step - ps.previous_step + 6) % 6
+        END AS distance
+    FROM positions ps
+)
+
+SELECT
+    *,
+    SUM(d.distance) OVER (ORDER BY d.new_step)
+FROM distances d;
+
+
+
+WITH positions AS (
+    SELECT 
+        p.Step AS program_step,
+        p.Color AS Color,
+        s.Step AS sequence_step,
+        LAG(s.Step, 1, 0) OVER (ORDER BY p.Step) AS previous_step
+    FROM program p
+    JOIN sequence s ON p.Color = s.color
+), distances AS (
+    SELECT 
+        *,
+        CASE 
+            WHEN ps.sequence_step = ps.previous_step THEN 6 
+            ELSE  (ps.sequence_step - ps.previous_step + 6) % 6
+        END AS distance
+    FROM positions ps
+)
+
+SELECT
+    *,
+    SUM(d.distance) OVER (ORDER BY d.program_step)
+FROM distances d;
+

@@ -1,0 +1,16 @@
+INSERT INTO sequence (Step, Color)
+VALUES
+    (0, 'r'),
+    (1, 'o'),
+    (2, 'y'),
+    (3, 'g'),
+    (4, 'b'),
+    (5, 'v');
+
+
+INSERT INTO program (Step, Color)
+SELECT
+    chars.position,
+    chars.color
+FROM raw_input r 
+CROSS JOIN LATERAL regexp_split_to_table(r.content,'') WITH ORDINALITY AS chars(color, position);
